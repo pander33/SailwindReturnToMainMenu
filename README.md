@@ -1,23 +1,45 @@
 # Sailwind Return to Main Menu
 
-Done sailing for now, but want to load another voyage without restarting Sailwind? Open the in-game pause menu and select **Main Menu**, immediately above **Quit Game**. In single-player, select **Save & return?** to confirm. Your voyage is saved to its current slot, then the game opens its normal title screen. **Quit Game** still exits the application as usual.
+![Sailwind Return to Main Menu — sail back to the title screen](art/banner.svg)
+
+**Finish a voyage without closing Sailwind.** Press **Esc**, choose **Main Menu** just above **Quit Game**, and confirm. In a solo game, the mod saves your voyage before returning to the title screen. From there, you can load another save or start a new voyage.
 
 ## Install
 
-1. Close Sailwind. Use the original Steam **Sailwind 1.0.3** build with **BepInEx 5** installed.
-2. Extract the ZIP into the Sailwind installation directory (the folder containing `Sailwind.exe`). The plugin belongs at `BepInEx/plugins/SailwindReturnToMainMenu/SailwindReturnToMainMenu.dll`.
-3. Start the game and load a voyage. The new button is in the **in-game** pause menu, not the title menu. To uninstall, close Sailwind and remove that plugin folder. No server update is required for this client UI.
+1. Close Sailwind. This release targets **Sailwind 1.0.3** on Steam and requires **BepInEx 5**.
+2. Get the ZIP from [Releases](https://github.com/pander33/SailwindReturnToMainMenu/releases) when a build is available. If no ZIP is listed, see [Build from source](#build-from-source).
+3. Extract the ZIP into the Sailwind folder, next to `Sailwind.exe`. The file should end up at `BepInEx/plugins/SailwindReturnToMainMenu/SailwindReturnToMainMenu.dll`.
+4. Launch Sailwind, load a voyage and open the pause menu. The button appears **in game**, not on the title screen.
 
-## Single-player
+![Illustrated pause menu showing Main Menu directly above Quit Game](art/pause-menu.svg)
 
-The mod asks the game to save normally and waits for that exact slot's new save to finish. It verifies the written contents before changing scenes and keeps the game's rolling backups. If saving is busy, unavailable or fails, you stay in the current world. For example, finish using the shipyard or leave your bed before trying again. A title screen is not saved over a voyage. Ordinary autosaves and the original Quit Game button keep their native behavior.
+## What happens when I leave?
 
-## Playing with SailwindCoop
+| How you play | What the button does |
+| --- | --- |
+| **Single-player** | Saves to the current slot, then opens the title screen. If saving fails, you stay in the voyage. |
+| **Hosting a Co-op world** | SailwindCoop handles saving and ending the hosted session. Your guests disconnect when the session ends. |
+| **Joining a Co-op world or dedicated server** | SailwindCoop handles your exit. Leaving a dedicated server does **not** shut it down or overwrite a solo voyage. |
 
-One copy of this add-on works with or without SailwindCoop. With it present, only SailwindCoop handles leaving: the add-on never tries to save a guest's copy of the world or shows a second button. A P2P host ending their session also disconnects its guests; a player leaving a dedicated server does not shut it down.
+For Co-op, you need a [SailwindCoop](https://github.com/pander33/SailwindCoop) build that includes the return-to-title bridge (develop commit `9ae3714e` or later containing that change). Public SailwindCoop **0.14.0** does not include it. This add-on goes in your **client’s** game folder; do not install it on a VPS.
 
-A **SailwindCoop develop build with the return-to-title bridge** is required for the multiplayer button. The first implementation is develop-line commit 9ae3714e (or a later build containing it). Use feature availability, not the displayed Co-op version number, to identify compatible builds. The public 0.14.0 release and older builds without that bridge do not support it. If you have an older Co-op DLL installed, the add-on stays inactive even when playing alone. Update Co-op to a compatible build or remove Co-op to use the standalone single-player button. No files need to be installed on a VPS for this add-on.
+## Don't see the button?
+
+- Make sure you're **in a loaded voyage**, not at the title screen.
+- Check the DLL path above and make sure BepInEx is loading. Do not copy the whole ZIP into the plugins folder.
+- If an older SailwindCoop DLL is installed, this add-on stays inactive even during solo play. Use a compatible Co-op build, or remove Co-op if you want to use the standalone button.
+- If the game is busy saving, loading or using a shipyard or bed, finish that action and try again. **Quit Game** still behaves normally.
+
+To uninstall, close Sailwind and remove only the `BepInEx/plugins/SailwindReturnToMainMenu` folder. Your saves are not in that folder.
 
 ## Build from source
 
-Build `SailwindReturnToMainMenu.csproj` in Release, optionally passing `-p:GameDir="C:\path\to\Sailwind"`; the default game directory is the project's parent. References come from your own copy of the game and BepInEx. Run `tools/pack.ps1` to produce the manual-install ZIP. Building never installs a DLL into the game.
+From the repository folder in PowerShell, with the .NET SDK installed:
+
+```powershell
+pwsh -File tools/pack.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Sailwind'
+```
+
+Replace the example path with your installation folder. The script uses your local Sailwind and BepInEx references and writes the ZIP to `dist/` without installing anything. The release was checked against the native 1.0.3 layout; in-game acceptance on Sailwind 1.0.4 is not yet confirmed.
+
+[Project icon and illustrations](art/) are original vectors, not screenshots.

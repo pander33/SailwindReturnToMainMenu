@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="435" viewBox="0 0 900 435" role="img" aria-labelledby="title desc">
+<title id="title">Where is the Main Menu button?</title><desc id="desc">Open the in-game pause menu with Escape. Main Menu is directly above Quit Game. This is an illustration, not a game screenshot.</desc>
+<defs><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#f3d9a6"/><stop offset="1" stop-color="#d8ae7b"/></linearGradient></defs>
+<rect x="2" y="2" width="896" height="431" rx="26" fill="#102c37" stroke="#39615f" stroke-width="4"/>
+<path d="M37 391q83-19 166 0t166 0 166 0 166 0 162 0" fill="none" stroke="#467b78" stroke-width="2" opacity=".8"/>
+<rect x="50" y="46" width="344" height="337" rx="18" fill="url(#panel)"/>
+<text x="222" y="91" text-anchor="middle" fill="#332b27" font-family="Georgia, serif" font-size="29">Pause menu</text>
+<g text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#302b28">
+<rect x="88" y="115" width="268" height="47" rx="9" fill="#f9e7c2"/><text x="222" y="146">Resume</text>
+<rect x="88" y="173" width="268" height="47" rx="9" fill="#f9e7c2"/><text x="222" y="204">Settings</text>
+<rect x="88" y="231" width="268" height="52" rx="9" fill="#1c5053" stroke="#f9e7c2" stroke-width="3"/><text x="222" y="264" fill="#fff4d8" font-weight="700">Main Menu</text>
+<rect x="88" y="294" width="268" height="47" rx="9" fill="#f9e7c2"/><text x="222" y="325">Quit Game</text>
+</g>
+<rect x="453" y="79" width="60" height="40" rx="7" fill="#204b50" stroke="#8eb2a7" stroke-width="2"/>
+<text x="483" y="106" text-anchor="middle" fill="#f9e7c2" font-family="system-ui, sans-serif" font-size="19">Esc</text>
+<text x="526" y="106" fill="#f3e3bc" font-family="system-ui, sans-serif" font-size="21">Open the pause menu</text>
+<path d="M453 252h-74m0 0 14-10m-14 10 14 10" fill="none" stroke="#efbc7c" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+<text x="453" y="222" fill="#f5d397" font-family="Georgia, serif" font-size="30">Choose Main Menu</text>
+<text x="453" y="258" fill="#b7d5cd" font-family="system-ui, sans-serif" font-size="20">Directly above Quit Game.</text>
+<text x="453" y="292" fill="#b7d5cd" font-family="system-ui, sans-serif" font-size="20">Confirm to save and leave in solo.</text>
+<text x="453" y="360" fill="#92afa9" font-family="system-ui, sans-serif" font-size="15" letter-spacing="1">ILLUSTRATION · NOT A GAME SCREENSHOT</text>
+</svg>

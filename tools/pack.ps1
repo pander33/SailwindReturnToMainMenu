@@ -16,6 +16,10 @@ $zip=[IO.Compression.ZipFile]::Open($tmp,[IO.Compression.ZipArchiveMode]::Create
 try {
     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$dll,'BepInEx/plugins/SailwindReturnToMainMenu/SailwindReturnToMainMenu.dll') | Out-Null
     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $root 'README.md'),'README.md') | Out-Null
+    foreach ($asset in @('banner.svg', 'pause-menu.svg', 'icon.svg', 'README.md')) {
+        $entry = "art/$asset"
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $root $entry),$entry) | Out-Null
+    }
 } finally { $zip.Dispose() }
 if ([IO.File]::Exists($out)) { [IO.File]::Replace($tmp,$out,[System.Management.Automation.Language.NullString]::Value) } else { [IO.File]::Move($tmp,$out) }
 Get-FileHash -Algorithm SHA256 $dll,$out | Select-Object Hash,Path
