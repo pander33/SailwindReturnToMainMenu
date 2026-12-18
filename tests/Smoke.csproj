@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><NuGetAudit>false</NuGetAudit></PropertyGroup>
-  <ItemGroup><Compile Include="../src/CoopBridge.cs" Link="CoopBridge.cs"/><Compile Include="../src/SlotWrite.cs" Link="SlotWrite.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../src/SteamBuilds.cs" Link="SteamBuilds.cs"/><Compile Include="../src/CoopBridge.cs" Link="CoopBridge.cs"/><Compile Include="../src/SlotWrite.cs" Link="SlotWrite.cs"/></ItemGroup>
 </Project>

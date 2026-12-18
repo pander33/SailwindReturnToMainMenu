@@ -20,8 +20,10 @@ namespace Sailwind.ReturnToMenu
         private static readonly FieldInfo CurrencySwitching=AccessTools.Field(typeof(CurrencySwitchButton),"switching");
         private static readonly FieldInfo CurrencyAnimation=AccessTools.Field(typeof(CurrencySwitchButton),"currentAnimTime");
         private static readonly FieldInfo CurrencyZoom=AccessTools.Field(typeof(CurrencySwitchButton),"zoomed");
+        private static readonly FieldInfo BedExit=typeof(GameState).GetField("justGotOutOfBed",
+            BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly);
         internal static bool KnownBuild =>
-            typeof(GameState).Module.ModuleVersionId.ToString("D") == "4faf6eb3-f8f7-4713-af9c-79463d20a494" &&
+            SteamBuilds.Supports(typeof(GameState).Module.ModuleVersionId, BedExit) &&
             StartPage?.FieldType==typeof(GameObject) && SettingsPage?.FieldType==typeof(GameObject) &&
             Quit?.FieldType==typeof(GameObject) && Animations?.FieldType==typeof(int) &&
             RecoveryPorts!=null && RecoveredBoat!=null && Day!=null &&
@@ -74,6 +76,7 @@ namespace Sailwind.ReturnToMenu
             GameState.loadingScenes=0; GameState.newGameRegion=PortRegion.none;
             GameState.inBed=GameState.currentBoat=GameState.lastBoat=GameState.lastOwnedBoat=null;
             GameState.sleeping=GameState.eyesFullyClosed=GameState.justWokeUp=GameState.sleepingInTavern=GameState.waitingForShift=false;
+            SteamBuilds.ClearBedExit(BedExit);
             GameState.indoors=GameState.onRatlines=GameState.clickedRatlines=GameState.holdingSunCompass=false;
             GameState.hasReadManual=GameState.droppedManual=GameState.shipyardUpdatingOrder=false;
             GameState.inPortMissionList=GameState.wasInSettingsMenu=GameState.loadedCargoIntoCart=GameState.unloadedCargoFromCart=false;

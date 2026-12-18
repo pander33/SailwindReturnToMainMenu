@@ -12,7 +12,7 @@ namespace Sailwind.ReturnToMenu
 
     internal sealed class MenuRow
     {
-        // Derived from the 1.0.3 settings parchment. A whole extra row would overlap the
+        // Verified against the 1.0.3 and 1.0.4 settings parchment. A whole extra row would overlap the
         // "save on quit" switch. These two equal-height hit areas stay inside its free column.
         internal const float Height = .64f, QuitOffset = -.045f, MenuOffset = .174f;
         internal readonly GameObject Root;

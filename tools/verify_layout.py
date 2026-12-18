@@ -1,4 +1,4 @@
-"""Offline test of the actual Steam 1.0.3 in-game UI asset (UnityPy + numpy). No game data is written."""
+"""Offline test of the actual installed Steam in-game UI asset (UnityPy + numpy). No game data is written."""
 import itertools, pathlib, sys
 import numpy as np
 import UnityPy

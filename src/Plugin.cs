@@ -34,7 +34,7 @@ namespace Sailwind.ReturnToMenu
                     else Logger.LogWarning("This SailwindCoop build lacks the return-to-title bridge. Update Co-op to enable the button. No solo hooks installed.");
                     return;
                 }
-                if (!WorldReset.KnownBuild) throw new NotSupportedException("Unsupported Sailwind build; this version targets the original Steam 1.0.3 game assembly.");
+                if (!WorldReset.KnownBuild) throw new NotSupportedException("Unsupported Sailwind build; this version targets the verified Steam 1.0.3 and 1.0.4 game assemblies.");
                 harmony=new Harmony(Id); NativeSave.Install(harmony);
                 SceneManager.sceneLoaded+=Loaded; solo=true;
             }

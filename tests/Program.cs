@@ -8,6 +8,13 @@ public static class GoodBridge { public static int Calls; public static bool Ena
 public static class DecliningBridge { public static bool Enable()=>false; }
 public static class ThrowingBridge { public static bool Enable()=>throw new Exception(); }
 public static class BadBridge { public static int Enable()=>1; }
+internal sealed class BootFlags
+{
+    public static bool JustGotOutOfBed = true;
+    public static readonly bool Frozen = true;
+    public static int WrongType = 1;
+    public bool Instance = true;
+}
 internal static class Program
 {
     static int ok,failed; static string root;
@@ -34,6 +41,20 @@ internal static class Program
         root=Path.Combine(Path.GetTempPath(),"sailwind-menu-tests-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try {
+            var steam103=new Guid("4faf6eb3-f8f7-4713-af9c-79463d20a494");
+            var steam104=new Guid("29728ed1-14bb-4b0b-b0e3-692350a8edfd");
+            var bedExit=typeof(BootFlags).GetField(nameof(BootFlags.JustGotOutOfBed));
+            Case("allow_exact_103_without_104_fields",p=>{Check(SteamBuilds.Supports(steam103,null)); SteamBuilds.ClearBedExit(null);});
+            Case("reset_104_disembark_guard_for_next_voyage",p=>{
+                Check(SteamBuilds.Supports(steam104,bedExit)); BootFlags.JustGotOutOfBed=true;
+                SteamBuilds.ClearBedExit(bedExit); Check(!BootFlags.JustGotOutOfBed);
+            });
+            Case("reject_unknown_build_even_with_matching_fields",p=>Check(!SteamBuilds.Supports(Guid.Empty,bedExit)));
+            Case("reject_inconsistent_steam_layout",p=>{
+                Check(!SteamBuilds.Supports(steam103,bedExit) && !SteamBuilds.Supports(steam104,null));
+                foreach(var field in new[]{nameof(BootFlags.Frozen),nameof(BootFlags.WrongType),nameof(BootFlags.Instance)})
+                    Check(!SteamBuilds.Supports(steam104,typeof(BootFlags).GetField(field)));
+            });
             Case("absent",p=>Check(CoopBridge.Select(false,null)==Route.Solo));
             Case("present_no_api",p=>Check(CoopBridge.Select(true,null)==Route.IncompatibleCoop));
             Case("present_good_api",p=>{Check(CoopBridge.Select(true,typeof(GoodBridge))==Route.Cooperative);Check(GoodBridge.Calls==1);});

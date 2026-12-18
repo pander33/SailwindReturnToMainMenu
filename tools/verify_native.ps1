@@ -10,7 +10,18 @@ function Must([bool]$test, [string]$why) { if (!$test) { throw $why }; "PASS $wh
 function F([string]$f,[string]$n){$game.GetType($f).Fields | Where-Object Name -eq $n}
 function M($t,[string]$n){$t.Methods | Where-Object Name -eq $n | Select-Object -first 1}
 try {
-    Must ($game.Mvid.ToString() -eq '4faf6eb3-f8f7-4713-af9c-79463d20a494') 'target Steam 1.0.3 binary'
+    $versions=@{'4faf6eb3-f8f7-4713-af9c-79463d20a494'='1.0.3';'29728ed1-14bb-4b0b-b0e3-692350a8edfd'='1.0.4'}
+    $version=$versions[$game.Mvid.ToString()]
+    Must ($null -ne $version) "target known Steam binary ($version)"
+    $bedExit=F 'GameState' 'justGotOutOfBed'
+    if ($version -eq '1.0.4') {
+        Must ($bedExit.IsStatic -and !$bedExit.IsInitOnly -and !$bedExit.IsLiteral -and $bedExit.FieldType.FullName -eq 'System.Boolean') '1.0.4 wake-up guard is mutable static bool'
+        $leave=(M $game.GetType('Sleep') LeaveBed).Body.Instructions.Operand -join ';'
+        $embark=(M $game.GetType('PlayerEmbarkerNew') ObserverTriggerExit).Body.Instructions.Operand -join ';'
+        Must ($leave.Contains('GameState::justGotOutOfBed') -and $embark.Contains('GameState::justGotOutOfBed')) '1.0.4 uses the guard after leaving bed and when disembarking'
+    } else {
+        Must ($null -eq $bedExit) '1.0.3 does not require the 1.0.4 wake-up field'
+    }
     $save=$game.GetType('SaveLoadManager'); $factory=M $save DoSaveGame
     $invoke=(M $save SaveGame).Body.Instructions.Operand -join ';'
     Must ($factory.ReturnType.FullName -eq 'System.Collections.IEnumerator' -and $invoke.Contains('DoSaveGame(System.Boolean)') -and $invoke.Contains('StartCoroutine(System.Collections.IEnumerator)')) 'native save enters matching IEnumerator'
@@ -33,6 +44,7 @@ try {
     $ours=$mod.GetType('Sailwind.ReturnToMenu.WorldReset')
     $reset=((M $ours Load).Body.Instructions.Operand -join ';') + ((M $ours EnterBoot).Body.Instructions.Operand -join ';')
     Must ($pause.Contains('set_autoSyncTransforms') -and $resume.Contains('set_autoSyncTransforms') -and $reset.Contains('set_autoSyncTransforms')) 'restore paused physics across title entry'
+    Must ($reset.Contains('SteamBuilds::ClearBedExit') -and !($reset.Contains('GameState::justGotOutOfBed'))) 'clear the optional disembark guard without a hard reference on 1.0.3'
     foreach ($pair in @('PlayerEmbarkDisembarkTrigger.embarked','CargoStorageUI.loadingCargoMode','SaveSlots.activeSlotsCount','Refs.islands')) {
         $t,$f=$pair.Split('.')
         Must ((F $t $f).IsStatic -and $reset.Contains($t+'::'+$f)) "clear second-voyage state: $pair"
