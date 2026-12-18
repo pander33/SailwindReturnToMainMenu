@@ -1,8 +1,19 @@
-# Sailwind Return to Main Menu
+<p align="center">
+  <img src="icon.png" alt="Sailwind Return to Main Menu" width="112" />
+</p>
 
-<img src="icon.png" alt="Sailwind Return to Main Menu icon" width="128">
+<h1 align="center">Sailwind Return to Main Menu</h1>
 
-**Finish a voyage without closing Sailwind.** Press **Esc**, choose **Main Menu** just above **Quit Game**, and confirm. In a solo game, the mod saves your voyage before returning to the title screen. From there, you can load another save or start a new voyage.
+<p align="center"><strong>Finish a voyage without closing Sailwind.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/pander33/SailwindReturnToMainMenu/releases"><img src="https://img.shields.io/badge/version-v0.1.0-blue" alt="Version 0.1.0" /></a>
+  <a href="https://store.steampowered.com/app/1764530/"><img src="https://img.shields.io/badge/game-Sailwind-1b2838?logo=steam&amp;logoColor=white" alt="Sailwind" /></a>
+  <a href="https://github.com/BepInEx/BepInEx/releases"><img src="https://img.shields.io/badge/BepInEx-5.x-orange" alt="BepInEx 5.x" /></a>
+  <a href="https://github.com/pander33/SailwindCoop"><img src="https://img.shields.io/badge/play-solo%20%2F%20co--op-2ea44f" alt="Solo and Co-op" /></a>
+</p>
+
+Press **Esc**, choose **Main Menu** just above **Quit Game**, and confirm. In a solo game, the mod saves your voyage before returning to the title screen. From there, you can load another save or start a new voyage.
 
 ## Install
 
