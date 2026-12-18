@@ -12,8 +12,8 @@ For manual installation, install BepInEx first, then copy the DLL from the packa
 
 ## Supported versions
 
-- **Standalone:** Steam Sailwind **1.0.3**.
-- **SailwindCoop:** optional; requires a develop build containing the return-to-title bridge introduced in 9ae3714e. The public SailwindCoop 0.14.0 release does not have the bridge. On 1.0.4, saving and returning with the bridge was checked in a solo voyage; standalone 1.0.4 and live multiplayer exit have not been verified.
+- **Standalone:** Steam Sailwind **1.0.3 and 1.0.4**. Other builds are not enabled automatically.
+- **SailwindCoop:** optional; requires a develop build containing the return-to-title bridge introduced in 9ae3714e. The public SailwindCoop 0.14.0 release does not have the bridge. The bridge was checked in a solo voyage on 1.0.4. Multiplayer exit was not live-tested.
 - With compatible Co-op, the button reads **Return to Main Menu**. The host can save and end a hosted session. A player leaving a dedicated server does not shut it down. Do not install this add-on on a VPS.
 - If an older Co-op DLL is installed without the bridge, the add-on stays inactive rather than writing to the wrong save.
 

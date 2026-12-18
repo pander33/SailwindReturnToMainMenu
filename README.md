@@ -7,7 +7,7 @@
 <p align="center"><strong>Finish a voyage without closing Sailwind.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/pander33/SailwindReturnToMainMenu/releases"><img src="https://img.shields.io/badge/version-v0.1.0-blue" alt="Version 0.1.0" /></a>
+  <a href="https://github.com/pander33/SailwindReturnToMainMenu/releases"><img src="https://img.shields.io/badge/version-v0.1.1-blue" alt="Version 0.1.0" /></a>
   <a href="https://store.steampowered.com/app/1764530/"><img src="https://img.shields.io/badge/game-Sailwind-1b2838?logo=steam&amp;logoColor=white" alt="Sailwind" /></a>
   <a href="https://github.com/BepInEx/BepInEx/releases"><img src="https://img.shields.io/badge/BepInEx-5.x-orange" alt="BepInEx 5.x" /></a>
   <a href="https://github.com/pander33/SailwindCoop"><img src="https://img.shields.io/badge/play-solo%20%2F%20co--op-2ea44f" alt="Solo and Co-op" /></a>
@@ -17,7 +17,7 @@ Press **Esc**, choose **Main Menu** just above **Quit Game**, and confirm. In a 
 
 ## Install
 
-1. Close Sailwind. This release targets **Sailwind 1.0.3** on Steam and requires **BepInEx 5**.
+1. Close Sailwind. Version 0.1.1 targets **Sailwind 1.0.3 and 1.0.4** on Steam and requires **BepInEx 5**.
 2. Get the ZIP from [Releases](https://github.com/pander33/SailwindReturnToMainMenu/releases) when a build is available. If no ZIP is listed, see [Build from source](#build-from-source).
 3. Extract the ZIP into the Sailwind folder, next to `Sailwind.exe`. The file should end up at `BepInEx/plugins/SailwindReturnToMainMenu/SailwindReturnToMainMenu.dll`.
 4. Launch Sailwind, load a voyage and open the pause menu. The button appears **in game**, not on the title screen.
@@ -28,7 +28,7 @@ Press **Esc**, choose **Main Menu** just above **Quit Game**, and confirm. In a 
 
 ![The in-game Main Menu prompt with Save and Return and Cancel](screens/confirm-exit.png)
 
-These are in-game screenshots from Sailwind 1.0.4 with SailwindCoop installed. With the bridge active the button reads **Return to Main Menu**; without SailwindCoop it reads **Main Menu** on the supported 1.0.3 build.
+These are in-game screenshots from Sailwind 1.0.4 with SailwindCoop installed. With the bridge active the button reads **Return to Main Menu**; without SailwindCoop it reads **Main Menu** on supported standalone builds.
 
 ## What happens when I leave?
 
@@ -57,4 +57,4 @@ From the repository folder in PowerShell, with the .NET SDK installed:
 pwsh -File tools/pack.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Sailwind'
 ```
 
-Replace the example path with your installation folder. The script uses your local Sailwind and BepInEx references and writes the ZIP to `dist/` without installing anything. The standalone solo path targets Steam 1.0.3. On 1.0.4, opening the menu and saving a solo voyage through the SailwindCoop bridge were verified in an isolated game copy. This does not certify the standalone path or a multiplayer session on 1.0.4.
+Replace the example path with your installation folder. The script uses your local Sailwind and BepInEx references and writes the ZIP to `dist/` without installing anything. The standalone path recognizes the exact Steam 1.0.3 and 1.0.4 game assemblies. The SailwindCoop bridge was tested in an isolated solo voyage on 1.0.4; multiplayer exit was not live-tested.

@@ -10,7 +10,9 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $dll=Join-Path $root 'bin/Release/net46/SailwindReturnToMainMenu.dll'
 $dir=Join-Path $root 'dist'
 [IO.Directory]::CreateDirectory($dir) | Out-Null
-$out=Join-Path $dir 'SailwindReturnToMainMenu-0.1.0.zip'
+$version=([xml](Get-Content -LiteralPath (Join-Path $root 'SailwindReturnToMainMenu.csproj') -Raw)).Project.PropertyGroup.Version
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid package version.' }
+$out=Join-Path $dir ("SailwindReturnToMainMenu-$version.zip")
 $tmp=Join-Path $dir ([guid]::NewGuid().ToString()+'.zip')
 $zip=[IO.Compression.ZipFile]::Open($tmp,[IO.Compression.ZipArchiveMode]::Create)
 try {
