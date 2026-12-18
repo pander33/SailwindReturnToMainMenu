@@ -7,7 +7,7 @@
 <p align="center"><strong>Finish a voyage without closing Sailwind.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/pander33/SailwindReturnToMainMenu/releases"><img src="https://img.shields.io/badge/version-v0.1.1-blue" alt="Version 0.1.0" /></a>
+  <a href="https://github.com/pander33/SailwindReturnToMainMenu/releases"><img src="https://img.shields.io/badge/version-v0.1.0-blue" alt="Version 0.1.0" /></a>
   <a href="https://store.steampowered.com/app/1764530/"><img src="https://img.shields.io/badge/game-Sailwind-1b2838?logo=steam&amp;logoColor=white" alt="Sailwind" /></a>
   <a href="https://github.com/BepInEx/BepInEx/releases"><img src="https://img.shields.io/badge/BepInEx-5.x-orange" alt="BepInEx 5.x" /></a>
   <a href="https://github.com/pander33/SailwindCoop"><img src="https://img.shields.io/badge/play-solo%20%2F%20co--op-2ea44f" alt="Solo and Co-op" /></a>
@@ -17,8 +17,8 @@ Press **Esc**, choose **Main Menu** just above **Quit Game**, and confirm. In a 
 
 ## Install
 
-1. Close Sailwind. Version 0.1.1 targets **Sailwind 1.0.3 and 1.0.4** on Steam and requires **BepInEx 5**.
-2. Get the ZIP from [Releases](https://github.com/pander33/SailwindReturnToMainMenu/releases) when a build is available. If no ZIP is listed, see [Build from source](#build-from-source).
+1. Close Sailwind. Current source and the prepared Thunderstore package target **Sailwind 1.0.3 and 1.0.4** on Steam and requires **BepInEx 5**.
+2. Get the ZIP for your game version. The original [GitHub v0.1.0 release](https://github.com/pander33/SailwindReturnToMainMenu/releases/tag/v0.1.0) targets standalone Sailwind 1.0.3. For standalone 1.0.4, use the Thunderstore build when published or [build from source](#build-from-source).
 3. Extract the ZIP into the Sailwind folder, next to `Sailwind.exe`. The file should end up at `BepInEx/plugins/SailwindReturnToMainMenu/SailwindReturnToMainMenu.dll`.
 4. Launch Sailwind, load a voyage and open the pause menu. The button appears **in game**, not on the title screen.
 

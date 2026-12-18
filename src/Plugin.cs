@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Sailwind.ReturnToMenu
 {
-    [BepInPlugin(Id,"Sailwind Return to Main Menu","0.1.1")]
+    [BepInPlugin(Id,"Sailwind Return to Main Menu","0.1.0")]
     [BepInDependency(CoopBridge.Guid,BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
