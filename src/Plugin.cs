@@ -16,7 +16,7 @@ namespace Sailwind.ReturnToMenu
         private Harmony harmony;
         private StartMenu menu; private MenuRow row; private SaveTicket ticket;
         private bool solo, reloading, sawBoot, timeoutReported;
-        private StartMenu departed; private float confirmUntil, deadline, nextBind;
+        private StartMenu departed; private float confirmUntil, messageUntil, deadline, nextBind;
         internal static bool CoopPresent() => Chainloader.PluginInfos.ContainsKey(CoopBridge.Guid);
         private void Start()
         {
@@ -34,7 +34,7 @@ namespace Sailwind.ReturnToMenu
                     else Logger.LogWarning("This SailwindCoop build lacks the return-to-title bridge. Update Co-op to enable the button. No solo hooks installed.");
                     return;
                 }
-                if (!WorldReset.KnownBuild) throw new NotSupportedException("Unsupported Sailwind build; this version targets the verified Steam 1.0.3 and 1.0.4 game assemblies.");
+                if (!WorldReset.HasRequiredFields) throw new NotSupportedException("Incompatible Sailwind menu or world reset fields.");
                 harmony=new Harmony(Id); NativeSave.Install(harmony);
                 SceneManager.sceneLoaded+=Loaded; solo=true;
             }
@@ -44,7 +44,7 @@ namespace Sailwind.ReturnToMenu
         {
             if (!solo) return;
             try { Tick(); }
-            catch(Exception e) { Logger.LogError(e); if(!reloading) Fail(e.Message); }
+            catch(Exception e) { Logger.LogError(e); if(!reloading) Fail(e.Message, "Exit cancelled"); }
         }
         private void Tick()
         {
@@ -74,18 +74,40 @@ namespace Sailwind.ReturnToMenu
             {
                 if(!ticket.Done && now>=deadline) ticket.Abort("Saving timed out; still in the current world.");
                 if(!ticket.Done) return;
-                var t=ticket; ticket=null;
-                if(t.Failure!=null) { Fail(t.Failure); return; }
+                var t=ticket;
+                if(t.Failure!=null) { Fail(t.Failure, "Save failed"); return; }
+                if(t.Write.BackupWarning!=null && messageUntil==0)
+                {
+                    Logger.LogWarning(t.Write.BackupWarning);
+                    messageUntil=now+4f;
+                    row?.SetText("Saved. Backup failed");
+                }
                 t.Validate();  // Reject intervening changes even after the receipt.
                 // Do not yank the player out of gameplay if they cancelled the menu while saving.
-                if(row==null || !row.Visible) { Fail("Saved. Return cancelled because the pause menu was closed."); return; }
+                if(row==null || !row.Visible)
+                {
+                    Fail(t.Write.BackupWarning ?? "Saved. Return cancelled because the pause menu was closed.", "Exit cancelled");
+                    return;
+                }
+                if(t.Write.BackupWarning!=null)
+                {
+                    if(!NativeSave.CanStart(t.Manager) || Time.timeScale!=0f)
+                    {
+                        Fail("World resumed or became busy after saving.", "Exit cancelled");
+                        return;
+                    }
+                    if(now<messageUntil) return;
+                    // The slot could have been replaced while the warning was visible.
+                    t.Write.VerifyPublished();
+                }
+                ticket=null; messageUntil=0;
                 departed=menu; reloading=true; sawBoot=false; timeoutReported=false;
                 deadline=now+60f; nextBind=now; row.SetText("Returning...");
                 try { WorldReset.Load(); }
                 catch { reloading=false; throw; }
                 return;
             }
-            if (!GameState.playing || GameState.currentlyLoading) { confirmUntil=0; return; }
+            if (!GameState.playing || GameState.currentlyLoading) { confirmUntil=messageUntil=0; return; }
             if ((row==null || !row.Root) && now>=nextBind)
             {
                 nextBind=now+.4f;
@@ -96,7 +118,11 @@ namespace Sailwind.ReturnToMenu
                 try { row=MenuRow.Attach(menu,Press); }
                 catch (Exception e) { DisableSolo(); Logger.LogError(e); return; }
             }
-            if (row!=null && (!row.Visible || now>=confirmUntil)) { confirmUntil=0; row.SetText("Main Menu"); }
+            if (row!=null && (!row.Visible || (now>=confirmUntil && now>=messageUntil)))
+            {
+                confirmUntil=messageUntil=0;
+                row.SetText("Main Menu");
+            }
         }
         private void Press()
         {
@@ -105,19 +131,27 @@ namespace Sailwind.ReturnToMenu
             float now=Time.realtimeSinceStartup;
             if (confirmUntil==0 || now>=confirmUntil)
             {
-                confirmUntil=now+6f; row.SetText("Save & return?");
-                Notify("Select Save & return again to return to the main menu."); return;
+                messageUntil=0; confirmUntil=now+6f;
+                row.SetText("Save & return?"); return;
             }
             confirmUntil=0;
             try
             {
                 var m=SaveLoadManager.instance;
                 if (!m || !GameState.playing || !Application.CanStreamedLevelBeLoaded(0))
-                    throw new InvalidOperationException("The game cannot return to title now.");
+                {
+                    Fail("The game cannot return to title now.", "Unavailable");
+                    return;
+                }
+                if (!NativeSave.CanStart(m))
+                {
+                    Fail("Wait until the game can save.", "Busy. Try later");
+                    return;
+                }
                 ticket=new SaveTicket(m); deadline=now+30f; row.SetText("Saving...");
                 NativeSave.Begin(ticket);
             }
-            catch(Exception e) { Fail(e.Message); }
+            catch(Exception e) { Fail(e.Message, "Save failed"); }
         }
         private void Loaded(Scene scene,LoadSceneMode mode)
         {
@@ -127,12 +161,19 @@ namespace Sailwind.ReturnToMenu
         }
         private static void Notify(string msg)
         { try { if(NotificationUi.instance) NotificationUi.instance.ShowNotification(msg); } catch(Exception) {} }
-        private void Fail(string reason)
+        private void Fail(string reason, string label)
         {
             var t=ticket; ticket=null;
             try { t?.Abort(reason); } catch(Exception e) { Logger.LogError(e); }
-            confirmUntil=0; row?.SetText("Main Menu");
-            Logger.LogWarning("Return cancelled: "+reason); Notify("Stayed in this world: "+reason);
+            confirmUntil=messageUntil=0;
+            Logger.LogWarning("Return cancelled: "+reason);
+            // NotificationUi animates with scaled time and cannot open on the pause parchment.
+            if (row!=null && row.Visible)
+            {
+                messageUntil=Time.realtimeSinceStartup+6f;
+                row.SetText(label);
+            }
+            else Notify("Stayed in this world: "+reason);
         }
         private void DisableSolo()
         {

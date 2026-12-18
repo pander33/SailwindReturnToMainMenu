@@ -10,17 +10,10 @@ function Must([bool]$test, [string]$why) { if (!$test) { throw $why }; "PASS $wh
 function F([string]$f,[string]$n){$game.GetType($f).Fields | Where-Object Name -eq $n}
 function M($t,[string]$n){$t.Methods | Where-Object Name -eq $n | Select-Object -first 1}
 try {
-    $versions=@{'4faf6eb3-f8f7-4713-af9c-79463d20a494'='1.0.3';'29728ed1-14bb-4b0b-b0e3-692350a8edfd'='1.0.4'}
-    $version=$versions[$game.Mvid.ToString()]
-    Must ($null -ne $version) "target known Steam binary ($version)"
+    Must (!($mod.GetMemberReferences().Name -contains 'get_ModuleVersionId')) 'no game assembly ID gate'
     $bedExit=F 'GameState' 'justGotOutOfBed'
-    if ($version -eq '1.0.4') {
-        Must ($bedExit.IsStatic -and !$bedExit.IsInitOnly -and !$bedExit.IsLiteral -and $bedExit.FieldType.FullName -eq 'System.Boolean') '1.0.4 wake-up guard is mutable static bool'
-        $leave=(M $game.GetType('Sleep') LeaveBed).Body.Instructions.Operand -join ';'
-        $embark=(M $game.GetType('PlayerEmbarkerNew') ObserverTriggerExit).Body.Instructions.Operand -join ';'
-        Must ($leave.Contains('GameState::justGotOutOfBed') -and $embark.Contains('GameState::justGotOutOfBed')) '1.0.4 uses the guard after leaving bed and when disembarking'
-    } else {
-        Must ($null -eq $bedExit) '1.0.3 does not require the 1.0.4 wake-up field'
+    if ($null -ne $bedExit) {
+        Must ($bedExit.IsStatic -and !$bedExit.IsInitOnly -and !$bedExit.IsLiteral -and $bedExit.FieldType.FullName -eq 'System.Boolean') 'optional wake-up guard is mutable static bool'
     }
     $save=$game.GetType('SaveLoadManager'); $factory=M $save DoSaveGame
     $invoke=(M $save SaveGame).Body.Instructions.Operand -join ';'
@@ -44,10 +37,24 @@ try {
     $ours=$mod.GetType('Sailwind.ReturnToMenu.WorldReset')
     $reset=((M $ours Load).Body.Instructions.Operand -join ';') + ((M $ours EnterBoot).Body.Instructions.Operand -join ';')
     Must ($pause.Contains('set_autoSyncTransforms') -and $resume.Contains('set_autoSyncTransforms') -and $reset.Contains('set_autoSyncTransforms')) 'restore paused physics across title entry'
-    Must ($reset.Contains('SteamBuilds::ClearBedExit') -and !($reset.Contains('GameState::justGotOutOfBed'))) 'clear the optional disembark guard without a hard reference on 1.0.3'
-    foreach ($pair in @('PlayerEmbarkDisembarkTrigger.embarked','CargoStorageUI.loadingCargoMode','SaveSlots.activeSlotsCount','Refs.islands')) {
+    Must ($reset.Contains('NativeFields::ClearBedExit') -and !($reset.Contains('GameState::justGotOutOfBed'))) 'clear the optional disembark guard without a hard reference'
+    $plugin=$mod.GetType('Sailwind.ReturnToMenu.Plugin')
+    $failure=(M $plugin Fail).Body.Instructions.Operand -join ';'
+    $tick=(M $plugin Tick).Body.Instructions.Operand -join ';'
+    Must ($failure.Contains('MenuRow::SetText') -and $failure.Contains('get_realtimeSinceStartup') -and $tick.Contains('get_realtimeSinceStartup')) 'pause menu shows errors using unscaled time'
+    Must ($tick.Contains('get_BackupWarning') -and $tick.Contains('SlotWrite::VerifyPublished')) 'recheck the saved slot after a backup warning'
+    Must ((F 'Refs' 'islands').IsStatic -and $reset.Contains('Refs::islands')) 'clean stale island references in place'
+    foreach ($pair in @('PlayerEmbarkDisembarkTrigger.embarked','CargoStorageUI.loadingCargoMode','SaveSlots.activeSlotsCount',
+            'GameState.day','GameState.playerKnownPrices','GameState.modData','PlayerNeeds.alcohol','WeatherStorms.totemAttraction')) {
         $t,$f=$pair.Split('.')
-        Must ((F $t $f).IsStatic -and $reset.Contains($t+'::'+$f)) "clear second-voyage state: $pair"
+        $stores = @((M $ours EnterBoot).Body.Instructions | Where-Object {
+            $_.OpCode.Name -eq 'stsfld' -and $_.Operand.DeclaringType.Name -eq $t -and $_.Operand.Name -eq $f
+        })
+        Must ((F $t $f).IsStatic -and $stores.Count -eq 1) "clear second-voyage state: $pair"
+        if ($pair -in 'PlayerNeeds.alcohol','WeatherStorms.totemAttraction') {
+            $value=$stores[0].Previous
+            Must ($value.OpCode.Name -eq 'ldc.r4' -and $value.Operand -eq 0) "zero old effect: $pair"
+        }
     }
     $boot=(M $game.GetType('LoadingScene') Start).Body.Instructions.Operand -join ';'
     Must ($boot.Contains('LoadingScene::oceanSceneIndex') -and $boot.Contains('SceneManager::LoadScene(System.Int32)')) 'scene zero uses native ocean/title loader'

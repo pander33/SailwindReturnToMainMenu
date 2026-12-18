@@ -2,7 +2,7 @@
   "name": "SailwindReturnToMainMenu",
   "version_number": "0.1.0",
   "website_url": "",
-  "description": "Save and return to Sailwind's title screen from the pause menu without restarting. Works in solo on supported builds, with optional SailwindCoop integration.",
+  "description": "Save and return to the title screen from the pause menu without restarting. Built for Sailwind 1.0.4 with optional SailwindCoop integration.",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2305"
   ]

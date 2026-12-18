@@ -21,13 +21,16 @@ namespace Sailwind.ReturnToMenu
         private static readonly FieldInfo CurrencyAnimation=AccessTools.Field(typeof(CurrencySwitchButton),"currentAnimTime");
         private static readonly FieldInfo CurrencyZoom=AccessTools.Field(typeof(CurrencySwitchButton),"zoomed");
         private static readonly FieldInfo BedExit=typeof(GameState).GetField("justGotOutOfBed",
-            BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly);
-        internal static bool KnownBuild =>
-            SteamBuilds.Supports(typeof(GameState).Module.ModuleVersionId, BedExit) &&
+            BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+        internal static bool HasRequiredFields =>
+            NativeFields.CompatibleBedExit(BedExit) &&
             StartPage?.FieldType==typeof(GameObject) && SettingsPage?.FieldType==typeof(GameObject) &&
             Quit?.FieldType==typeof(GameObject) && Animations?.FieldType==typeof(int) &&
-            RecoveryPorts!=null && RecoveredBoat!=null && Day!=null &&
-            CurrencySwitching?.FieldType==typeof(bool) && CurrencyAnimation?.FieldType==typeof(float) && CurrencyZoom?.FieldType==typeof(bool);
+            RecoveryPorts!=null && RecoveryPorts.IsStatic && typeof(IList).IsAssignableFrom(RecoveryPorts.FieldType) &&
+            NativeFields.WritableStatic<bool>(RecoveredBoat) &&
+            Day!=null && Day.IsStatic && !Day.IsInitOnly && typeof(Delegate).IsAssignableFrom(Day.FieldType) &&
+            NativeFields.WritableStatic<bool>(CurrencySwitching) && NativeFields.WritableStatic<float>(CurrencyAnimation) &&
+            NativeFields.WritableStatic<bool>(CurrencyZoom);
 
         internal static bool TitleReady(StartMenu m,StartMenu departed)
         {
@@ -55,7 +58,7 @@ namespace Sailwind.ReturnToMenu
         }
         internal static void Load()
         {
-            if (!KnownBuild || !Application.CanStreamedLevelBeLoaded(0)) throw new InvalidOperationException("The startup scene is unavailable.");
+            if (!HasRequiredFields || !Application.CanStreamedLevelBeLoaded(0)) throw new InvalidOperationException("The startup scene is unavailable.");
             var oldLoaders=UnityEngine.Object.FindObjectsOfType<IslandHorizon>();
             // Request first: if Unity rejects the load, the running world has not been reset.
             var operation=SceneManager.LoadSceneAsync(0,LoadSceneMode.Single);
@@ -76,7 +79,7 @@ namespace Sailwind.ReturnToMenu
             GameState.loadingScenes=0; GameState.newGameRegion=PortRegion.none;
             GameState.inBed=GameState.currentBoat=GameState.lastBoat=GameState.lastOwnedBoat=null;
             GameState.sleeping=GameState.eyesFullyClosed=GameState.justWokeUp=GameState.sleepingInTavern=GameState.waitingForShift=false;
-            SteamBuilds.ClearBedExit(BedExit);
+            NativeFields.ClearBedExit(BedExit);
             GameState.indoors=GameState.onRatlines=GameState.clickedRatlines=GameState.holdingSunCompass=false;
             GameState.hasReadManual=GameState.droppedManual=GameState.shipyardUpdatingOrder=false;
             GameState.inPortMissionList=GameState.wasInSettingsMenu=GameState.loadedCargoIntoCart=GameState.unloadedCargoFromCart=false;
@@ -84,6 +87,9 @@ namespace Sailwind.ReturnToMenu
             GameState.day=GameState.currentCurrency=0; GameState.playerKnownPrices=null;
             GameState.currentShipyard=null; GameState.lastVisitedPort=null; GameState.currentHouse=null;
             GameState.modData=new Dictionary<string,string>();
+            // Neither value is initialized by the next ocean's Start methods.
+            PlayerNeeds.alcohol=0f;
+            WeatherStorms.totemAttraction=0f;
             GameState.inCursorMenu=true; BoatCamera.on=false;
             MouseLook.ToggleMouseLook(false); // StartMenu.Start restores native cursor/controller handling.
             StartMenu.menuEnabled=StartMenu.islandMenuEnabled=false;

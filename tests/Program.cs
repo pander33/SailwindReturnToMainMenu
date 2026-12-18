@@ -41,19 +41,16 @@ internal static class Program
         root=Path.Combine(Path.GetTempPath(),"sailwind-menu-tests-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try {
-            var steam103=new Guid("4faf6eb3-f8f7-4713-af9c-79463d20a494");
-            var steam104=new Guid("29728ed1-14bb-4b0b-b0e3-692350a8edfd");
             var bedExit=typeof(BootFlags).GetField(nameof(BootFlags.JustGotOutOfBed));
-            Case("allow_exact_103_without_104_fields",p=>{Check(SteamBuilds.Supports(steam103,null)); SteamBuilds.ClearBedExit(null);});
+            Case("allow_absent_optional_guard",p=>{Check(NativeFields.CompatibleBedExit(null)); NativeFields.ClearBedExit(null);});
             Case("reset_104_disembark_guard_for_next_voyage",p=>{
-                Check(SteamBuilds.Supports(steam104,bedExit)); BootFlags.JustGotOutOfBed=true;
-                SteamBuilds.ClearBedExit(bedExit); Check(!BootFlags.JustGotOutOfBed);
+                Check(NativeFields.CompatibleBedExit(bedExit)); BootFlags.JustGotOutOfBed=true;
+                NativeFields.ClearBedExit(bedExit); Check(!BootFlags.JustGotOutOfBed);
             });
-            Case("reject_unknown_build_even_with_matching_fields",p=>Check(!SteamBuilds.Supports(Guid.Empty,bedExit)));
-            Case("reject_inconsistent_steam_layout",p=>{
-                Check(!SteamBuilds.Supports(steam103,bedExit) && !SteamBuilds.Supports(steam104,null));
+            Case("required_field_must_exist",p=>Check(!NativeFields.WritableStatic<bool>(null)));
+            Case("reject_incompatible_guard_layout",p=>{
                 foreach(var field in new[]{nameof(BootFlags.Frozen),nameof(BootFlags.WrongType),nameof(BootFlags.Instance)})
-                    Check(!SteamBuilds.Supports(steam104,typeof(BootFlags).GetField(field)));
+                    Check(!NativeFields.CompatibleBedExit(typeof(BootFlags).GetField(field)));
             });
             Case("absent",p=>Check(CoopBridge.Select(false,null)==Route.Solo));
             Case("present_no_api",p=>Check(CoopBridge.Select(true,null)==Route.IncompatibleCoop));
@@ -61,7 +58,7 @@ internal static class Program
             Case("declines",p=>Check(CoopBridge.Select(true,typeof(DecliningBridge))==Route.IncompatibleCoop));
             Case("throws",p=>Check(CoopBridge.Select(true,typeof(ThrowingBridge))==Route.IncompatibleCoop));
             Case("wrong_signature",p=>Check(CoopBridge.Select(true,typeof(BadBridge))==Route.IncompatibleCoop));
-            Case("first_save",p=>{using var t=New(p);Write(t,p,"new");t.Publish(p);Check(File.ReadAllText(p)=="new");});
+            Case("first_save",p=>{using var t=New(p);Write(t,p,"new");t.Publish(p);t.VerifyPublished();Check(t.BackupWarning==null&&File.ReadAllText(p)=="new");});
             Case("rotate",p=>{
                 File.WriteAllText(p,"old");for(int i=1;i<=5;i++) File.WriteAllText(Backup(p,i),"b"+i);
                 using var t=New(p);Write(t,p,"new");Check(File.ReadAllText(p)=="old");t.Publish(p);
@@ -85,8 +82,33 @@ internal static class Program
                 File.WriteAllText(p,"two");File.SetLastWriteTimeUtc(p,time);Reject(()=>t.Publish(p));Check(File.ReadAllText(p)=="two");});
             Case("double_completion",p=>{using var t=New(p);Write(t,p,"new");t.Publish(p);Reject(()=>t.Publish(p));Check(File.ReadAllText(p)=="new");});
             Case("unexpected_second_rotation",p=>{using var t=New(p);t.ScheduleBackups();Reject(()=>t.ScheduleBackups());});
-            Case("backup_failure_keeps_two_copies",p=>{File.WriteAllText(p,"old");Directory.CreateDirectory(Backup(p,1));
-                using var t=New(p);Write(t,p,"new");Reject(()=>t.Publish(p));Check(File.ReadAllText(p)=="new");Check(File.ReadAllText(Directory.GetFiles(Path.GetDirectoryName(p),"*.previous").Single())=="old");});
+            Case("backup_failure_is_a_warning_after_verified_save",p=>{
+                File.WriteAllText(p,"old"); Directory.CreateDirectory(Backup(p,1));
+                using var t=New(p); Write(t,p,"new"); t.Publish(p); t.VerifyPublished();
+                var previous=Directory.GetFiles(Path.GetDirectoryName(p),"*.previous").Single();
+                Check(t.BackupWarning.Contains(previous));
+                Check(File.ReadAllText(p)=="new" && File.ReadAllText(previous)=="old");
+                Reject(()=>t.Publish(p));
+            });
+            Case("mid_rotation_failure_preserves_previous_save",p=>{
+                File.WriteAllText(p,"old"); File.WriteAllText(Backup(p,4),"four");
+                File.WriteAllText(Backup(p,2),"two"); Directory.CreateDirectory(Backup(p,3));
+                using var t=New(p); Write(t,p,"new"); t.Publish(p);
+                Check(t.BackupWarning!=null && File.ReadAllText(Backup(p,5))=="four");
+                Check(File.ReadAllText(Directory.GetFiles(Path.GetDirectoryName(p),"*.previous").Single())=="old");
+                t.VerifyPublished();
+            });
+            Case("slot_changed_during_backup_warning",p=>{
+                File.WriteAllText(p,"old"); Directory.CreateDirectory(Backup(p,1));
+                using var t=New(p); Write(t,p,"new"); t.Publish(p);
+                File.WriteAllText(p,"other"); Reject(t.VerifyPublished);
+                Check(File.ReadAllText(p)=="other");
+            });
+            Case("primary_failure_is_never_a_backup_warning",p=>{
+                using var t=New(p); Write(t,p,"new"); File.WriteAllText(p,"other");
+                Reject(()=>t.Publish(p)); Reject(t.VerifyPublished);
+                Check(t.BackupWarning==null && File.ReadAllText(p)=="other");
+            });
         } finally { Directory.Delete(root,true); }
         Console.WriteLine($"Passed: {ok}, Failed: {failed}, Skipped: 0"); Environment.ExitCode=failed>0?1:0;
     }

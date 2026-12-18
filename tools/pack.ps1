@@ -18,7 +18,7 @@ $zip=[IO.Compression.ZipFile]::Open($tmp,[IO.Compression.ZipArchiveMode]::Create
 try {
     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$dll,'BepInEx/plugins/SailwindReturnToMainMenu/SailwindReturnToMainMenu.dll') | Out-Null
     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $root 'README.md'),'README.md') | Out-Null
-    foreach ($entry in @('icon.png', 'screens/pause-menu.png', 'screens/confirm-exit.png')) {
+    foreach ($entry in @('README.ru.md', 'icon.png', 'screens/pause-menu.png', 'screens/confirm-exit.png')) {
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $root $entry),$entry) | Out-Null
     }
 } finally { $zip.Dispose() }

@@ -14,6 +14,7 @@ namespace Sailwind.ReturnToMenu
         private FileStream output;
         private string receipt;
         private bool backupRequested, issued, committed;
+        internal string BackupWarning { get; private set; }
         internal SlotWrite(string slotPath, Func<int,string> getBackup)
         {
             target = Path.GetFullPath(slotPath);
@@ -69,7 +70,23 @@ namespace Sailwind.ReturnToMenu
             if (original == null) File.Move(stage, target);
             else File.Replace(stage, target, previous);
             committed = true;
-            if (receipt != DigestIfPresent(target)) throw new IOException("The published save did not match this request.");
+            VerifyPublished();
+            // The primary is now verified. A failed rotation must not prompt a second save.
+            try { RotateBackups(); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException ||
+                                      e is System.Security.SecurityException || e is NotSupportedException)
+            {
+                BackupWarning = "Save verified, but backup rotation failed. " + e.Message;
+                if (original != null) BackupWarning += " Previous save: " + previous;
+            }
+        }
+        internal void VerifyPublished()
+        {
+            if (!committed || receipt != DigestIfPresent(target))
+                throw new IOException("The published save did not match this request.");
+        }
+        private void RotateBackups()
+        {
             // Shift exactly like vanilla, including gaps and a slot whose primary did not exist.
             // Roll only after durable publication. Backup #5 expires; other inputs are moved once.
             for (int i=5; i>1; --i)

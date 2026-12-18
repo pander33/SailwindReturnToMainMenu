@@ -67,14 +67,17 @@ namespace Sailwind.ReturnToMenu
         internal static void Begin(SaveTicket t)
         {
             t.Validate();
-            if (IsBusy(t.Manager) || GameState.inBed || GameState.currentShipyard || GameState.sleeping ||
-                GameState.loadingScenes != 0 || GameState.loadingBoatLocalItems)
+            if (!CanStart(t.Manager))
                 throw new InvalidOperationException("Wait until the game can save.");
             requesting=t;
             try { t.Manager.SaveGame(true); }
             finally { requesting=null; }
             if (!t.Claimed) throw new InvalidOperationException("The game did not start the requested save.");
         }
+        internal static bool CanStart(SaveLoadManager manager) =>
+            SaveLoadManager.readyToSave && !GameState.currentlyLoading && !GameState.recovering &&
+            !IsBusy(manager) && !GameState.inBed && !GameState.currentShipyard && !GameState.sleeping &&
+            GameState.loadingScenes == 0 && !GameState.loadingBoatLocalItems;
         private static void ObserveFactory(SaveLoadManager __instance,ref IEnumerator __result)
         {
             var t=requesting;

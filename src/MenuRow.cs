@@ -12,15 +12,15 @@ namespace Sailwind.ReturnToMenu
 
     internal sealed class MenuRow
     {
-        // Verified against the 1.0.3 and 1.0.4 settings parchment. A whole extra row would overlap the
+        // Verified against the Sailwind 1.0.4 settings parchment. A whole extra row would overlap the
         // "save on quit" switch. These two equal-height hit areas stay inside its free column.
         internal const float Height = .64f, QuitOffset = -.045f, MenuOffset = .174f;
         internal readonly GameObject Root;
         private readonly GameObject quit;
         private readonly TextMesh text;
-        private readonly Vector3 position,scale;
+        private readonly Vector3 position,scale,labelScale;
         private MenuRow(GameObject o,GameObject q,TextMesh t,Vector3 qp,Vector3 qs)
-        { Root=o; quit=q; text=t; position=qp; scale=qs; }
+        { Root=o; quit=q; text=t; position=qp; scale=qs; labelScale=t.transform.localScale; }
         internal static MenuRow Attach(StartMenu menu, Action clicked)
         {
             var q=WorldReset.Quit.GetValue(menu) as GameObject;
@@ -67,7 +67,15 @@ namespace Sailwind.ReturnToMenu
             }
             finally { UnityEngine.Object.Destroy(template); }
         }
-        internal void SetText(string s) { if(text && text.text!=s) text.text=s; }
+        internal void SetText(string s)
+        {
+            if(!text || text.text==s) return;
+            text.text=s;
+            // Fit longer status messages without changing either button's hit area.
+            var size=labelScale;
+            if(s.Length>14) size.x*=14f/s.Length;
+            text.transform.localScale=size;
+        }
         internal bool Visible => Root && Root.activeInHierarchy && quit && quit.activeInHierarchy && GameState.playing;
         internal void Unbind()
         {
