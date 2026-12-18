@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="t d">
-<title id="t">Sailwind Return to Main Menu icon</title><desc id="d">A gold sailboat follows a left-pointing return arrow on a dark teal sea.</desc>
-<defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#113b43"/><stop offset="1" stop-color="#0b242e"/></linearGradient></defs>
-<rect x="4" y="4" width="248" height="248" rx="56" fill="url(#sea)" stroke="#d7a460" stroke-width="8"/>
-<circle cx="170" cy="87" r="44" fill="#dfa55e"/><path d="M37 193q27-18 54 0t54 0 54 0 28 0M29 211q25-14 50 0t50 0 50 0 45 0" fill="none" stroke="#528a86" stroke-width="6" stroke-linecap="round"/>
-<path d="M151 62v102m-5-85-43 71h43m9-60 39 60h-39" fill="#f3e5c7" stroke="#f3e5c7" stroke-width="5" stroke-linejoin="round"/>
-<path d="M103 161h101l-16 21h-65Z" fill="#d79c5c"/>
-<path d="M98 94H49m0 0 20-20M49 94l20 20" fill="none" stroke="#f3e5c7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

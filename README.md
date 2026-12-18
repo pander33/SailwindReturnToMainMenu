@@ -1,6 +1,6 @@
 # Sailwind Return to Main Menu
 
-![Sailwind Return to Main Menu — sail back to the title screen](art/banner.svg)
+<img src="icon.png" alt="Sailwind Return to Main Menu icon" width="128">
 
 **Finish a voyage without closing Sailwind.** Press **Esc**, choose **Main Menu** just above **Quit Game**, and confirm. In a solo game, the mod saves your voyage before returning to the title screen. From there, you can load another save or start a new voyage.
 
@@ -11,7 +11,13 @@
 3. Extract the ZIP into the Sailwind folder, next to `Sailwind.exe`. The file should end up at `BepInEx/plugins/SailwindReturnToMainMenu/SailwindReturnToMainMenu.dll`.
 4. Launch Sailwind, load a voyage and open the pause menu. The button appears **in game**, not on the title screen.
 
-![Illustrated pause menu showing Main Menu directly above Quit Game](art/pause-menu.svg)
+## In the game
+
+![The in-game pause menu with Return to Main Menu immediately above Quit Game](screens/pause-menu.png)
+
+![The in-game Main Menu prompt with Save and Return and Cancel](screens/confirm-exit.png)
+
+These are in-game screenshots from Sailwind 1.0.4 with SailwindCoop installed. With the bridge active the button reads **Return to Main Menu**; without SailwindCoop it reads **Main Menu** on the supported 1.0.3 build.
 
 ## What happens when I leave?
 
@@ -40,6 +46,4 @@ From the repository folder in PowerShell, with the .NET SDK installed:
 pwsh -File tools/pack.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Sailwind'
 ```
 
-Replace the example path with your installation folder. The script uses your local Sailwind and BepInEx references and writes the ZIP to `dist/` without installing anything. The release was checked against the native 1.0.3 layout; in-game acceptance on Sailwind 1.0.4 is not yet confirmed.
-
-[Project icon and illustrations](art/) are original vectors, not screenshots.
+Replace the example path with your installation folder. The script uses your local Sailwind and BepInEx references and writes the ZIP to `dist/` without installing anything. The standalone solo path targets Steam 1.0.3. On 1.0.4, opening the menu and saving a solo voyage through the SailwindCoop bridge were verified in an isolated game copy. This does not certify the standalone path or a multiplayer session on 1.0.4.
